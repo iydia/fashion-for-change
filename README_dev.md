@@ -1,6 +1,6 @@
 # Fashion for Change
 
-Website for Fashion for Change (FC), a University of Waterloo club. Built with Astro, TypeScript, and Tailwind CSS, deployed to GitHub Pages at https://fashionforchange.com.
+Website for Fashion for Change (FC), a University of Waterloo club. Built with Astro, TypeScript, and Tailwind CSS, deployed to GitHub Pages at https://uwfashionforchange.com.
 
 This is Phase 1: a reusable site shell with navigation and routing. Content, imagery, and final visual direction are intentionally left as TBD empty states — see **Phase 2** below.
 
@@ -30,7 +30,7 @@ static hosting. Run `npm run build` first.
 
 Pushing to `main` runs `.github/workflows/deploy.yml`, which builds the site
 with `withastro/action` and publishes `./dist` to GitHub Pages. The custom
-domain (`fashionforchange.com`) is set in the repo's Settings → Pages, and
+domain (`uwfashionforchange.com`) is set in the repo's Settings → Pages, and
 DNS is managed at Porkbun.
 
 Playwright tests boot that same static server automatically
