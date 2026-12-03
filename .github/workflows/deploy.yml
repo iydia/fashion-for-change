@@ -1,4 +1,4 @@
-name: Deploy to GitHub Pages
+name: Lights, camera, action!
 
 on:
   push:
