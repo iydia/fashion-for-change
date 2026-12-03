@@ -10,7 +10,7 @@ for installed versions and available scripts.
 - npm run dev: start the local development server.
 - npm run build: generate the production build.
 - npm run preview: serve the latest production build locally
-  (plain static server; the Netlify adapter does not support `astro preview`).
+  (plain static server in scripts/static-server.mjs).
 - npm run check: run Astro/TypeScript diagnostics.
 - npm run test:e2e: run the Playwright suite against a production build.
 - npm run verify: run check, build, and test:e2e in sequence.

@@ -1,6 +1,6 @@
 # Fashion for Change
 
-Website for Fashion for Change (FC), a University of Waterloo club. Built with Astro, TypeScript, and Tailwind CSS, deployed on Netlify.
+Website for Fashion for Change (FC), a University of Waterloo club. Built with Astro, TypeScript, and Tailwind CSS, deployed to GitHub Pages at https://fashionforchange.com.
 
 This is Phase 1: a reusable site shell with navigation and routing. Content, imagery, and final visual direction are intentionally left as TBD empty states — see **Phase 2** below.
 
@@ -23,10 +23,15 @@ npm run verify    # runs all three, in order
 ```
 
 `npm run preview` serves the production build with a small static file
-server (`scripts/static-server.mjs`), not `astro preview` — the
-`@astrojs/netlify` adapter doesn't support that command locally (it has no
-preview entrypoint; use `netlify dev` instead if you need full Netlify
-platform emulation). Run `npm run build` first.
+server (`scripts/static-server.mjs`), which approximates GitHub Pages'
+static hosting. Run `npm run build` first.
+
+## Deployment
+
+Pushing to `main` runs `.github/workflows/deploy.yml`, which builds the site
+with `withastro/action` and publishes `./dist` to GitHub Pages. The custom
+domain (`fashionforchange.com`) is set in the repo's Settings → Pages, and
+DNS is managed at Porkbun.
 
 Playwright tests boot that same static server automatically
 (`playwright.config.ts`); `npm run test:e2e` on its own expects a prior

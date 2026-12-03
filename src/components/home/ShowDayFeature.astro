@@ -1,6 +1,14 @@
 ---
 import { Image } from 'astro:assets';
 import arcana from '../../assets/shows/show-arcana.jpg';
+import flyingAngel from '../../assets/shows/flying-angel.jpg';
+import arcanaElves from '../../assets/shows/arcana-elves.jpg';
+
+const slides = [
+    { image: arcana, alt: 'Two performers onstage in elaborate floral and metallic costumes against a blue backdrop.' },
+    { image: flyingAngel, alt: 'Dancers in white lift a performer into the air against a golden stage backdrop.' },
+    { image: arcanaElves, alt: 'Two performers hold hands onstage in flowing light and dark fantasy costumes.' },
+];
 ---
 
 <section class="show-feature" data-cursor-tone="light" aria-labelledby="show-day-title">
@@ -12,16 +20,72 @@ import arcana from '../../assets/shows/show-arcana.jpg';
         <a href="/gallery/show-day">Explore the gallery</a>
     </div>
     <a class="show-image" data-cursor-tone="photo" href="/gallery/show-day" aria-label="View the Show Day gallery">
-        <Image
-            src={arcana}
-            alt="Two performers onstage in elaborate floral and metallic costumes against a blue backdrop."
-            widths={[640, 960, 1280, 1920]}
-            sizes="(min-width: 1440px) 1296px, (min-width: 640px) 90vw, calc(100vw - 48px)"
-            format="webp"
-            loading="lazy"
-        />
+        {slides.map((slide, index) => (
+            <Image
+                src={slide.image}
+                alt={slide.alt}
+                class:list={['show-slide', { 'is-active': index === 0 }]}
+                aria-hidden={index !== 0 ? 'true' : undefined}
+                widths={[640, 960, 1280, 1920]}
+                sizes="(min-width: 1440px) 1296px, (min-width: 640px) 90vw, calc(100vw - 48px)"
+                format="webp"
+                loading="lazy"
+            />
+        ))}
     </a>
 </section>
+
+<script>
+    const frame = document.querySelector<HTMLAnchorElement>('.show-image');
+    if (frame) {
+        const images = Array.from(frame.querySelectorAll<HTMLImageElement>('.show-slide'));
+        const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+        let current = 0;
+        let visible = false;
+        let hovered = false;
+        let timer: ReturnType<typeof setInterval> | undefined;
+        let loading = false;
+
+        const shouldPlay = () => visible && !document.hidden && !reducedMotion.matches &&
+            !hovered && document.activeElement !== frame;
+
+        async function advance() {
+            if (loading || !shouldPlay()) return;
+            const next = (current + 1) % images.length;
+            loading = true;
+            try {
+                await images[next].decode();
+                if (!shouldPlay()) return;
+                images[current].classList.remove('is-active');
+                images[current].setAttribute('aria-hidden', 'true');
+                images[next].classList.add('is-active');
+                images[next].removeAttribute('aria-hidden');
+                current = next;
+            } catch {
+                // Keep the current photo visible if the next image cannot load.
+            } finally {
+                loading = false;
+            }
+        }
+
+        function syncPlayback() {
+            if (timer !== undefined) clearInterval(timer);
+            timer = shouldPlay() ? setInterval(advance, 6000) : undefined;
+        }
+
+        const observer = new IntersectionObserver(([entry]) => {
+            visible = entry.isIntersecting;
+            syncPlayback();
+        }, { threshold: 0.15 });
+        observer.observe(frame);
+        frame.addEventListener('mouseenter', () => { hovered = true; syncPlayback(); });
+        frame.addEventListener('mouseleave', () => { hovered = false; syncPlayback(); });
+        frame.addEventListener('focus', syncPlayback);
+        frame.addEventListener('blur', syncPlayback);
+        document.addEventListener('visibilitychange', syncPlayback);
+        reducedMotion.addEventListener('change', syncPlayback);
+    }
+</script>
 
 <style>
     .show-feature {
@@ -62,13 +126,33 @@ import arcana from '../../assets/shows/show-arcana.jpg';
 
     .show-image {
         display: block;
-        background: #b1c8ee;
+        position: relative;
+        aspect-ratio: 2560 / 1822;
+        overflow: hidden;
+        background: var(--color-stage);
     }
 
-    .show-image :global(img) {
+    .show-image :global(.show-slide) {
+        position: absolute;
+        inset: 0;
         display: block;
         width: 100%;
-        height: auto;
+        height: 100%;
+        object-fit: contain;
+        opacity: 0;
+        transition: opacity 1.2s ease-in-out;
+    }
+
+    .show-image :global(.is-active) {
+        opacity: 1;
+    }
+
+    @media (max-width: 639px) {
+        .show-image { aspect-ratio: 4 / 5; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .show-image :global(.show-slide) { transition: none; }
     }
 
     a:focus-visible {
